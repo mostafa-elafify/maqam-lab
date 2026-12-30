@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقام · Maqam Lab — a quarter-tone instrument and taqsim partner</title>
+<meta name="description" content="Maqam Lab: an interactive lab for Arabic maqam. Hear the quarter tones, play them on a browser instrument, generate a taqsim, and train your ear. Built for InnovArt 2027.">
+<meta property="og:title" content="مقام · Maqam Lab">
+<meta property="og:description" content="A quarter-tone instrument and an improvising partner for Arabic maqam, built in the browser with the Web Audio API.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="brand">
+        <h1>مقام</h1>
+        <span class="latin">Maqam Lab</span>
+      </div>
+      <p class="tagline">
+        آلة موسيقية بتقيس بالربع تون، ورفيق بيسمعك ويرد عليك على نفس المقام.
+        <span dir="ltr">A quarter-tone instrument and an improvising partner for Arabic maqam, running entirely in your browser.</span>
+      </p>
+    </div>
+    <nav class="top-links">
+      <a href="#about">عن المشروع</a>
+      <a href="https://github.com/mostafa-elafify/maqam-lab" dir="ltr">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+
+    <section class="card">
+      <div class="wheel-stage" id="wheel-stage"></div>
+      <p class="wheel-caption">
+        الدايرة دي هي الأوكتاف مقسوم <b>24 ربع تون</b>. الدرجات الملوّنة هي درجات المقام المختار.
+        <span dir="ltr">The ring is one octave in 24 quarter tones. Gold sectors are the notes of the chosen maqam; the copper one is the tonic.</span>
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>المقامات</h2>
+      <div class="maqam-list" id="maqam-list"></div>
+
+      <div class="row">
+        <button id="btn-scale" class="btn primary" type="button">سمّع السلم<small>Play the scale</small></button>
+        <button id="btn-taqsim" class="btn primary" type="button">ولّد تقسيم<small>Generate a taqsim</small></button>
+        <button id="btn-stop" class="btn ghost" type="button">قف<small>Stop</small></button>
+      </div>
+
+      <div class="slider-row">
+        <label for="tempo">السرعة</label>
+        <input id="tempo" type="range" min="0.6" max="1.6" step="0.05" value="1">
+        <span id="tempo-value">1.00×</span>
+        <label style="display:flex;align-items:center;gap:6px;">
+          <input type="checkbox" id="drone"> بق
+          <span dir="ltr">drone</span>
+        </label>
+      </div>
+
+      <div class="section">
+        <p class="section-title">اعزف بنفسك: دوس على الدرجات أو 1..7 من الكيبورد</p>
+        <div class="scale-strip" id="scale-strip"></div>
+        <div class="row" style="margin-top:10px">
+          <button id="btn-answer" class="btn" type="button" disabled>جاوبني<small>Answer me</small></button>
+          <button id="btn-wav" class="btn" type="button">نزّل WAV<small>Export audio</small></button>
+          <button id="btn-share" class="btn ghost" type="button">انسخ رابط المقام<small>Share this maqam</small></button>
+        </div>
+        <p class="hint" style="margin-top:10px">
+          اعزف جملة صغيرة (دوس ٣ أو ٤ درجات) وبعدين دوس «جاوبني»: البرنامج يرد عليك بنفس الحركة مقلوبة ويهبط على الأساس.
+          <span dir="ltr">Play a short phrase, then press Answer me: the app replies with your contour turned around, resolving on the tonic.</span>
+        </p>
+      </div>
+
+      <div class="section maqam-info">
+        <h3 id="info-ar"></h3>
+        <div class="en-name" id="info-en"></div>
+        <p class="mood" id="info-mood"></p>
+        <p class="note" id="info-note"></p>
+        <p class="example" id="info-example"></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="card trace-card">
+    <h2>مسار الجملة على محور النغمات</h2>
+    <canvas id="trace"></canvas>
+    <div class="trace-legend">
+      <span>المحور الأفقي: الزمن. المحور الرأسي: الدرجات (كل خط رفيع درجة من درجات المقام).</span>
+      <span dir="ltr">x: time · y: pitch · gold: the phrase · teal: playhead</span>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:26px">
+    <h2>اختبر أذنك <span class="pill">ear training</span></h2>
+    <p class="hint">
+      البرنامج هيعزف سلم مقام من غير ما يقولك اسمه. اختار من الأربعة.
+      <span dir="ltr">The app plays a hidden maqam. Name it from four choices.</span>
+    </p>
+    <div class="row" style="margin-top:12px">
+      <button id="btn-quiz" class="btn primary" type="button">اسمّعني مقام<small>Play a hidden maqam</small></button>
+      <span class="hint">النتيجة: <b id="quiz-score">0 / 0</b></span>
+    </div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <p class="quiz-feedback" id="quiz-feedback"></p>
+  </section>
+
+  <section class="about card" id="about" style="margin-top:26px">
+    <h2>عن المشروع · About</h2>
+    <div class="cols">
+      <div>
+        <p>
+          <b>المشكلة:</b> كل الأدوات الموسيقية اللي بنستخدمها (البيانو، برامج الـ DAW، أغلب تطبيقات تعليم الموسيقى)
+          مبنية على ١٢ نغمة في الأوكتاف. الموسيقى العربية محتاجة ٢٤، لأن فيها أرباع تون زي «سيكاه» و«بياتي» و«صبا».
+          يعني الطالب اللي عايز يتعلم أو يسمّع مقام عربي بيلاقي أداة بتقرّبله النغمة لغلط، أو أداة معقدة محتاجة خبرة.
+        </p>
+        <p>
+          <b>الحل:</b> «مقام» أداة في المتصفح بتشتغل بالربع تون من الأساس. بتسمعك السلم، بتوريك النغمة على دايرة ٢٤ درجة،
+          بتعزف بنفسك، وبتولّد تقسيم قصير ماشي على «السير» الصح للمقام (يبدأ من الأساس، يطلع للغماز، يستقر، وينزل تاني).
+          وفيها لعبة تدريب سمعي.
+        </p>
+        <p>
+          <b>ليه يهم:</b> المقامات بتتعلّم بالسمع. أي حاجة بتخلي السمع أسهل (وتقدر تجربها في ثانية من غير تحميل ولا حساب)
+          بتخدم الطلبة والمدرسين والملحنين اللي بيشتغلوا مع آلات غربية.
+        </p>
+      </div>
+      <div>
+        <p>
+          <b>How it was built:</b> plain HTML, CSS and JavaScript, no frameworks, no build step, no audio files.
+          Every note is synthesised with the Web Audio API from a plucked-string voice (custom periodic wave, filtered,
+          with a short vibrato) that stands in for the oud. Pitch is computed in <code>cents</code>, so a quarter tone is
+          exactly 50 cents away from its neighbour and nothing is rounded to a piano key.
+        </p>
+        <p>
+          <b>The generator:</b> a seeded random walk through the maqam's degrees with a fixed shape (tonic, ascent to the
+          ghammaz, dwell, descent, cadence). The same seed always gives the same taqsim, which is why the share link works.
+          The answer to your own phrase inverts your melodic contour and resolves it on the tonic.
+        </p>
+        <p>
+          <b>Sources:</b> the intervals use the 24-tone equal-temperament notation that Arabic music adopted around 1900,
+          described on Wikipedia's <i>Arabic maqam</i> page; the maqam descriptions and listening examples follow
+          <i>Maqam World</i> (Johnny Farraj). This notation is an approximation: real intonation is finer and changes with
+          region, era and teacher, and the app says so instead of pretending otherwise.
+        </p>
+        <p>
+          <b>AI disclosure:</b> the code was written with AI assistance under Mostafa's direction, and every musical
+          decision in it (which maqamat, which intervals, which shape a taqsim takes) was checked against the sources above.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>مقام · Maqam Lab — مشروع مقدم لـ InnovArt 2027 (Art and Technology Hack Day).</span>
+    <span dir="ltr">Made by Mostafa Elafify · <a href="https://github.com/mostafa-elafify/maqam-lab">source on GitHub</a></span>
+  </footer>
+</div>
+
+<script src="maqams.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
