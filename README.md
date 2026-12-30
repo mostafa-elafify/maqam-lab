@@ -4,7 +4,7 @@
 
 Built for [InnovArt 2027: Art and Technology Hack Day](https://innovart2027.devpost.com/).
 
-Live: https://mostafa-elafify.github.io/maqam-lab/
+Live: https://maqam-lab-mostafa.surge.sh/
 
 ---
 
